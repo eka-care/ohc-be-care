@@ -379,7 +379,9 @@ class ReferralFilters(filters.FilterSet):
     assigned_to = filters.UUIDFilter(method="filter_assigned_to")
     assigned_to_me = filters.BooleanFilter(method="filter_assigned_to_me")
     pending = filters.BooleanFilter(method="filter_pending")
-    encounter_facility = filters.UUIDFilter(method="encounter__facility__external_id")
+    encounter_facility = filters.UUIDFilter(
+        field_name="encounter__facility__external_id"
+    )
 
     def filter_assigned_to(self, queryset, name, value):
         user = User.objects.filter(external_id=value, is_active=True).first()

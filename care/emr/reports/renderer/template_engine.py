@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from django.utils.timezone import is_aware, localtime, make_aware
 from jinja2 import (
@@ -9,7 +9,7 @@ from jinja2 import (
     TemplateSyntaxError,
     Undefined,
 )
-from jinja2.sandbox import ImmutableSandboxedEnvironment
+from jinja2.sandbox import ImmutableSandboxedEnvironment, SandboxedEnvironment
 
 from care.emr.reports.context_builder.data_points.base import (
     ContextBuilderBase,
@@ -52,6 +52,9 @@ class ReportSandbox(ImmutableSandboxedEnvironment):
             obj, attr
         ):
             return False
+        if type(obj) in (list, dict):
+            # Templates own these containers or receive copies via template_value.
+            return SandboxedEnvironment.is_safe_attribute(self, obj, attr, value)
         return super().is_safe_attribute(obj, attr, value)
 
 
@@ -103,7 +106,7 @@ class TemplateEngine:
             if not is_aware(value):
                 value = make_aware(value)
             value = localtime(value)
-        if isinstance(value, (datetime, date)):
+        if isinstance(value, datetime | date):
             return value.strftime(format_str)
         return str(value)
 
@@ -147,7 +150,7 @@ class TemplateEngine:
             return ""
         try:
             amount = Decimal(value)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, InvalidOperation):
             return str(value)
 
         negative = amount < 0
