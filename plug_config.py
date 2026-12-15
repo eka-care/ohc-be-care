@@ -4,7 +4,7 @@ from plugs.plug import Plug
 care_scribe = Plug(
     name="care_scribe",
     package_name="git+https://github.com/eka-care/care_scribe.git",
-    version="@211be89bb70e5f4205a1189438ebef7dbb70e0c3",
+    version="@13b3468aea5e2e71bb1d6c4db727bcb8539bc992",
 )
 
 abdm = Plug(
